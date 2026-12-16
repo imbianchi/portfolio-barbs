@@ -34,17 +34,26 @@
         "sameAs": ["https://www.instagram.com/bavvki/"]
     }
     </script>
+    <script>
+        // Set before first paint: saved choice, otherwise the system preference
+        const root = document.documentElement;
+        let savedContrast = null;
+        try { savedContrast = localStorage.getItem("high-contrast"); } catch {}
+        root.classList.toggle("high-contrast",
+            savedContrast ? savedContrast === "true" : matchMedia("(prefers-contrast: more)").matches);
+    </script>
 </head>
 
 <body style="width:100%; height:100%; margin:0;">
-    <div style="width:100%; height:100%; padding: 0 2rem; box-sizing: border-box; text-align: left;">
+    <main style="width:100%; height:100%; padding: 0 2rem; box-sizing: border-box; text-align: left;">
+        <h1 class="visually-hidden">Bárbara Borowski — Art Direction &amp; Design</h1>
         <p>
             Directora de arte y diseñadora multidisciplinaria brasileña, radicada en Ciudad de México.
             Mi práctica abarca el diseño gráfico, editorial y expositivo, con proyectos de identidad visual,
             packaging, señalética, ilustración, merchandising y museografía en distintos formatos y escalas.
         </p>
         <p>
-            En 2020 cofundé Taller Entraña (<a style="color: lightcoral;" target="_blank" href="https://www.instagram.com/entranalab/">@entranalab</a>), estudio especializado en publicaciones.
+            En 2020 cofundé Taller Entraña <span class="nowrap">(<a target="_blank" href="https://www.instagram.com/entranalab/" aria-label="@entranalab, Instagram de Taller Entraña (se abre en una pestaña nueva)">@entranalab</a><button type="button" class="tip" aria-label="Más información sobre @entranalab" aria-describedby="tip-entranalab"><span class="tip-icon"></span><span class="tip-text" role="tooltip" id="tip-entranalab">Instagram de Taller Entraña. Se abre en una pestaña nueva.</span></button>),</span> estudio especializado en publicaciones.
             Entre 2023 y 2026 integré el equipo del Museo Franz Mayer, participando en la conceptualización
             y el diseño de exposiciones, así como en la coordinación de colaboradores y procesos de producción.
         </p>
@@ -68,16 +77,13 @@
         </p>
         <p>
             Portafolio completo y contacto
-            <a style="color: lightcoral;" target="_blank" href="mailto:bavvki@gmail.com">
-                bavvki@gmail.com
-            </a>
+            <a target="_blank" href="mailto:bavvki@gmail.com" aria-label="bavvki@gmail.com, enviar un correo a Bárbara Borowski">bavvki@gmail.com</a><button type="button" class="tip" aria-label="Más información sobre bavvki@gmail.com" aria-describedby="tip-email"><span class="tip-icon"></span><span class="tip-text" role="tooltip" id="tip-email">Enviar un correo a Bárbara Borowski.</span></button>
             <br>
             Procesos
-            <a style="color: lightcoral;" target="_blank" href="https://www.instagram.com/bavvki/">
-                @bavvki
-            </a>
+            <a target="_blank" href="https://www.instagram.com/bavvki/" aria-label="@bavvki, Instagram de Bárbara Borowski (se abre en una pestaña nueva)">@bavvki</a><button type="button" class="tip" aria-label="Más información sobre @bavvki" aria-describedby="tip-bavvki"><span class="tip-icon"></span><span class="tip-text" role="tooltip" id="tip-bavvki">Instagram de Bárbara Borowski. Se abre en una pestaña nueva.</span></button>
         </p>
-    </div>
+        <button type="button" id="contrast-toggle" aria-pressed="false" hidden><span aria-hidden="true"></span>Alto contraste</button>
+    </main>
 
     <style>
         @font-face {
@@ -88,9 +94,19 @@
             font-display: swap;
         }
 
+        :root {
+            --text: #05695e;
+            --link: lightcoral;
+        }
+
+        .high-contrast {
+            --text: black;
+            --link: #a30000;
+        }
+
         p,
         h2 {
-            color: #05695e;
+            color: var(--text);
             font-weight: normal;
             font-size: 1.25rem;
             font-family: "Karrik Regular", sans-serif;
@@ -108,9 +124,145 @@
         }
 
         a {
+            color: var(--link);
             text-decoration: none;
         }
+
+        .high-contrast a {
+            text-decoration: underline;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .nowrap {
+            white-space: nowrap;
+        }
+
+        /* 24px touch target around a 12px icon, raised like a superscript */
+        .tip {
+            position: relative;
+            box-sizing: border-box;
+            width: 24px;
+            height: 24px;
+            margin-right: -7px;
+            padding: 2px 9px 10px 3px;
+            border: 0;
+            background: none;
+            color: var(--text);
+            font: inherit;
+            vertical-align: top;
+            cursor: help;
+        }
+
+        .tip-icon {
+            display: block;
+            width: 12px;
+            height: 12px;
+            background: currentColor;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Ccircle cx='12' cy='6.5' r='1.7'/%3E%3Cpath d='M9 10h4.3v7H15v1.5H9V17h1.7v-5.5H9z'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+
+        .tip-text {
+            display: block;
+            visibility: hidden;
+            position: absolute;
+            z-index: 1;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            box-sizing: border-box;
+            width: max-content;
+            max-width: 16rem;
+            padding: 0.5rem 0.75rem;
+            background: var(--text);
+            color: white;
+            font-size: 1rem;
+            text-align: left;
+            white-space: normal;
+        }
+
+        .tip:hover .tip-text,
+        .tip:focus .tip-text {
+            visibility: visible;
+        }
+
+        .tips-dismissed .tip .tip-text {
+            visibility: hidden;
+        }
+
+        #contrast-toggle {
+            min-height: 24px;
+            margin-bottom: 1.25rem;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: var(--text);
+            font: 1rem "Karrik Regular", sans-serif;
+            cursor: pointer;
+        }
+
+        #contrast-toggle span {
+            display: inline-block;
+            box-sizing: border-box;
+            width: 14px;
+            height: 14px;
+            margin-right: 0.4rem;
+            border: 1px solid;
+            border-radius: 50%;
+            background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+            vertical-align: -1px;
+        }
+
+        #contrast-toggle[aria-pressed="true"] {
+            text-decoration: underline;
+        }
+
+        /* Narrow screens: span the paragraph so the tooltip never overflows */
+        @media (max-width: 40rem) {
+            p {
+                position: relative;
+            }
+
+            .tip {
+                position: static;
+            }
+
+            .tip-text {
+                top: auto;
+                left: 0;
+                margin-top: 10px;
+                transform: none;
+                width: 100%;
+                max-width: none;
+            }
+        }
     </style>
+    <script>
+        const contrastToggle = document.getElementById("contrast-toggle");
+        contrastToggle.hidden = false;
+        contrastToggle.setAttribute("aria-pressed", root.classList.contains("high-contrast"));
+        contrastToggle.addEventListener("click", () => {
+            const on = root.classList.toggle("high-contrast");
+            contrastToggle.setAttribute("aria-pressed", on);
+            try { localStorage.setItem("high-contrast", on); } catch {}
+        });
+
+        // Escape closes an open tooltip (WCAG 1.4.13)
+        document.addEventListener("keydown", ({ key }) => {
+            if (key === "Escape") root.classList.add("tips-dismissed");
+        });
+        for (const type of ["mouseover", "focusin", "click"]) {
+            document.addEventListener(type, () => root.classList.remove("tips-dismissed"));
+        }
+    </script>
 </body>
 
 </html>
